@@ -1,4 +1,4 @@
-name: Bitcoin Data Pipeline
+name: AWS Data Pipeline
 
 on:
   push:
