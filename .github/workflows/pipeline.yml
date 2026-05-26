@@ -1,0 +1,42 @@
+name: Bitcoin Data Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v3
+
+      - name: Install Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install depend
+        run: pip install pandas requests
+
+      - name: Run Script
+        run: python extract.py
+
+      - name: Azure Login
+        uses: azure/login@v3
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Upload CSV
+        run: |
+          az storage fs file upload \
+            --account-name $AZURE_STORAGE_ACCOUNT \
+            --file-system $FILE_SYSTEM_NAME \
+            --path data/output.csv \
+            --source output.csv \
+            --auth-mode login
+        env:
+          AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+          FILE_SYSTEM_NAME: ${{ secrets.FILE_SYSTEM_NAME }}
